@@ -11,11 +11,6 @@ export interface SeasonDataset {
 const catalogCache = new Map<string, any>();
 const seasonDataCache = new Map<string, any>();
 
-const ARCHIVE_BLOB_BASE_URL = (
-  process.env.NEXT_PUBLIC_ARCHIVE_BLOB_BASE_URL ||
-  "https://orqkheqtttvjddzg.public.blob.vercel-storage.com/data"
-).replace(/\/$/, "");
-
 const DEFAULT_DASARIAN_LABELS = [
   "Jan I", "Jan II", "Jan III", "Feb I", "Feb II", "Feb III",
   "Mar I", "Mar II", "Mar III", "Apr I", "Apr II", "Apr III",
@@ -168,27 +163,14 @@ export async function getSeasonData(
     console.warn(`[Firestore] Gagal memuat musim ${seasonId} (${kab}) dari Firestore, beralih ke fallback JSON:`, err);
   }
 
-  // Fallback ganda ke Vercel Blob CDN (arsip) atau JSON statis lokal modular per kabupaten (aktif)
+  // Fallback ke JSON statis lokal modular per kabupaten (musim aktif)
   const cleanFolder = (folder || "").replace(/^\/+|\/+$/g, "");
-  const isArchive = cleanFolder.startsWith("arsip");
-  const primaryBase = isArchive
-    ? `${ARCHIVE_BLOB_BASE_URL}/${kab}/${cleanFolder}`
-    : cleanFolder
-      ? `/data/${kab}/${cleanFolder}`
-      : `/data/${kab}`;
+  const localBase = cleanFolder ? `/data/${kab}/${cleanFolder}` : `/data/${kab}`;
 
-  let [kecRes, desaRes] = await Promise.all([
-    fetch(`${primaryBase}/prediksi_musim.json`).catch(() => null),
-    fetch(`${primaryBase}/prediksi_musim_desa.json`).catch(() => null),
+  const [kecRes, desaRes] = await Promise.all([
+    fetch(`${localBase}/prediksi_musim.json`).catch(() => null),
+    fetch(`${localBase}/prediksi_musim_desa.json`).catch(() => null),
   ]);
-
-  if ((!kecRes || !kecRes.ok) && isArchive) {
-    const localBase = `/data/${kab}/${cleanFolder}`;
-    [kecRes, desaRes] = await Promise.all([
-      fetch(`${localBase}/prediksi_musim.json`).catch(() => null),
-      fetch(`${localBase}/prediksi_musim_desa.json`).catch(() => null),
-    ]);
-  }
 
   if (!kecRes || !kecRes.ok) throw new Error(`Gagal memuat dataset prediksi musim (${seasonId}) untuk ${kab}.`);
   const kecDataset = hydrateSeasonDataset(await kecRes.json());
