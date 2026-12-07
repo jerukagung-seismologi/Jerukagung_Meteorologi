@@ -6,10 +6,25 @@ import { MapPin, Phone, Mail, Instagram, Facebook, Twitter, Youtube } from "luci
 
 function NavigationLinks() {
   return (
-    <ul className="space-y-2">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
       <li>
         <Link href="/" className="text-sm hover:underline underline-offset-4">
-          Beranda
+          Dashboard
+        </Link>
+      </li>
+      <li>
+        <Link href="/prakiraan" className="text-sm hover:underline underline-offset-4">
+          Prakiraan Cuaca
+        </Link>
+      </li>
+      <li>
+        <Link href="/statistik" className="text-sm hover:underline underline-offset-4">
+          Statistik Cuaca
+        </Link>
+      </li>
+      <li>
+        <Link href="/klimatologi" className="text-sm hover:underline underline-offset-4">
+          Klimatologi
         </Link>
       </li>
       <li>
@@ -41,7 +56,7 @@ export default function Footer() {
               <span className="text-lg font-semibold text-foreground">Jerukagung Seismologi</span>
             </div>
             <p className="text-sm mb-4 max-w-xs">
-              Departemen Penelitian Sains Atmosfer. Menyediakan data cuaca akurat untuk wilayah Kebumen dan sekitarnya.
+              Departemen Penelitian Sains Atmosfer Penelitian dan Observasi Cuaca wilayah Kebumen dan sekitarnya.
             </p>
             <div className="flex space-x-3">
               <a href="#" className="bg-background hover:bg-accent p-2 rounded-full border transition-colors">
@@ -99,7 +114,7 @@ export default function Footer() {
       {/* Warming Stripes - Full Width */}
       <a href="https://showyourstripes.info/" target="_blank" rel="noopener noreferrer" className="block w-full h-8 relative transition-all duration-500">
         <Image
-          src="https://showyourstripes.info/stripes/ASIA-Indonesia-Yogyakarta-1866-2024-BK.png"
+          src="/images/warming-stripes.png"
           alt="Global warming stripes"
           fill
           className="object-cover"

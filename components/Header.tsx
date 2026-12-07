@@ -1,209 +1,203 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { CloudRain, RefreshCw, ChevronDown, Clock, Loader2, Moon, Sun } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Card, CardContent } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
-import { useTheme } from "next-themes"
+import { useState, useEffect } from "react";
+import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
+import { Sun, Moon, LayoutDashboard, CloudSun, BarChart2, LineChart, Map as MapIcon, Box, Menu, X } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
-interface WeatherHeader {
-  sensorId: string
-  onSensorChange: (sensorId: string) => void
-  dataPoints: number
-  onDataPointsChange: (dataPoints: number) => void
-  isLoading: boolean
-}
+// Daftar menu navigasi
+const navItems = [
+  { label: "Dashboard",      href: "/",            icon: LayoutDashboard },
+  { label: "Prakiraan",      href: "/prakiraan",   icon: CloudSun        },
+  { label: "Prediksi Musim", href: "/musim",       icon: MapIcon         },
+  { label: "Statistik",      href: "/statistik",   icon: BarChart2       },
+  { label: "Klimatologi",    href: "/klimatologi", icon: LineChart       },
+  { label: "Taman Alat 3D",  href: "/taman-alat",  icon: Box            },
+];
 
-export default function Header({
-  sensorId,
-  onSensorChange,
-  dataPoints,
-  onDataPointsChange,
-  isLoading,
-}: WeatherHeader) {
-  const [isRefreshing, setIsRefreshing] = useState(false)
-  const [currentTime, setCurrentTime] = useState<string>("")
-  const [currentDate, setCurrentDate] = useState<string>("")
-  const { setTheme, theme } = useTheme()
+export default function Header() {
+  const { theme, setTheme } = useTheme();
+  const [currentDateTime, setCurrentDateTime] = useState(new Date());
+  const [isMounted, setIsMounted] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date()
-      setCurrentTime(
-        now.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        }),
-      )
-      setCurrentDate(
-        now.toLocaleDateString('id-ID', {
-          weekday: "long",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }),
-      )
-    }
+    setIsMounted(true);
+  }, []);
 
-    updateTime()
-    const interval = setInterval(updateTime, 1000)
-    return () => clearInterval(interval)
-  }, [])
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentDateTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
-  const handleRefresh = () => {
-    setIsRefreshing(true)
-    setTimeout(() => {
-      setIsRefreshing(false)
-    }, 1000)
+  // Tutup mobile menu saat rute berubah
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  const timeZone = "Asia/Jakarta";
+
+  // Format waktu
+  const formattedTime = currentDateTime.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone,
+  });
+
+  // Format tanggal
+  const formattedDate = currentDateTime.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone,
+  });
+
+  if (!isMounted) {
+    return (
+      <header className="sticky top-0 z-50 w-full bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
+        <div className="container flex h-20 max-w-screen-2xl items-center justify-between" />
+        <nav className="h-10 border-t border-gray-200 dark:border-gray-800" />
+      </header>
+    );
   }
 
-  const sensors = [
-    { id: "id-01", name: "AWS Tester" },
-    { id: "id-02", name: "StaMet Lumbu" },
-    { id: "id-03", name: "Staklim Jerukagung" },
-    { id: "id-04", name: "StaMet Evapotranspirasi" },
-    { id: "id-05", name: "Stasiun Hujan Jerukagung" }, 
-    { id: "id-06", name: "Stasiun Hujan Riset" }
-  ]
-
-  const timeIntervals = [
-    { value: 30, label: "30 Menit Terakhir" },
-    { value: 60, label: "1 Jam Terakhir" },
-    { value: 120, label: "2 Jam Terakhir" },
-    { value: 240, label: "4 Jam Terakhir" },
-    { value: 720, label: "12 Jam Terakhir" },
-    { value: 1440, label: "24 Jam Terakhir" },
-  ]
-
-  const currentTimeInterval = timeIntervals.find((t) => t.value === dataPoints)?.label || `${dataPoints} Titik Data Terakhir`
-
   return (
-    <>
-      <Card className="bg-slate-400 dark:bg-[#1A2A80] border-none shadow-none w-full rounded-2xl mb-4">
-        <CardContent className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            {/* Header Title */}
-            <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-primary/10 dark:bg-primary/20">
-                <img
-                  src="/favicon.ico"
-                  alt="Logo"
-                  className="h-10 w-10"
-                />
-                </div>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">Stasiun Meteorologi Jerukagung</h1>
-                <p className="text-sm text-slate-900 dark:text-slate-100">Departemen Penelitian Sains Atmosfer</p>
-              </div>
-            </div>
+    <header className="sticky top-0 z-50 w-full bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-sm">
 
-            {/* Controls and Info */}
-            <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-              {/* Controls */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="flex items-center gap-1">
-                    <CloudRain className="h-4 w-4 mr-1" />
-                    {sensors.find((s) => s.id === sensorId)?.name || "Select Sensor"}
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {sensors.map((sensor) => (
-                    <DropdownMenuItem
-                      key={sensor.id}
-                      onClick={() => onSensorChange(sensor.id)}
-                      className={cn(
-                        "cursor-pointer hover:bg-accent hover:text-accent-foreground",
-                        sensorId === sensor.id && "bg-primary/10 font-medium dark:bg-primary/20",
-                      )}
-                    >
-                      {sensor.name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+      {/* â”€â”€ Baris Atas: Logo + Waktu + Tema â”€â”€ */}
+      <div className="container flex h-20 max-w-screen-2xl items-center justify-between">
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="flex items-center gap-1">
-                    <Clock className="h-4 w-4 mr-1" />
-                    {currentTimeInterval}
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {timeIntervals.map((interval) => (
-                    <DropdownMenuItem
-                      key={interval.value}
-                      onClick={() => onDataPointsChange(interval.value)}
-                      className={cn(
-                        "cursor-pointer hover:bg-accent hover:text-accent-foreground",
-                        dataPoints === interval.value && "bg-primary/10 font-medium dark:bg-primary/20",
-                      )}
-                    >
-                      {interval.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+        {/* Logo dan Judul */}
+        <Link href="/" className="flex items-center gap-3 mr-4">
+          <Image
+            src="/favicon.ico"
+            alt="Logo Jerukagung Meteorologi"
+            width={60}
+            height={60}
+            className="rounded-md"
+          />
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+            Jerukagung Meteorologi
+          </h1>
+        </Link>
 
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-                className="border border-border shadow-md bg-card"
-              >
-                <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
-              </Button>
-
-              {/* Local Time */}
-              <Card className="border border-border shadow-md bg-card w-auto">
-                <CardContent className="p-3 flex items-center">
-                  <Clock className="h-5 w-5 mr-2 text-primary" />
-                  <div>
-                    <p className="text-base font-bold tabular-nums">{currentTime}</p>
-                    <p className="text-xs text-muted-foreground">{currentDate}</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Theme Toggle */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" className="rounded-full">
-                    <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                    <span className="sr-only">Toggle theme</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setTheme("light")}>Light</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("dark")}>Dark</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("system")}>System</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+        <div className="flex items-center gap-2 sm:gap-4">
+          {/* Waktu dan Tanggal â€” hanya desktop */}
+          <div className="text-right hidden sm:block">
+            <p className="text-xl font-semibold font-mono text-gray-800 dark:text-gray-100">
+              {formattedTime}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {formattedDate}
+            </p>
           </div>
-        </CardContent>
-      </Card>
-      {/* Loading State */}
-      {isLoading && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm">
-          <Card className="w-full max-w-md border-2 border-primary/20 shadow-md">
-            <CardContent className="flex flex-col items-center justify-center p-8">
-              <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Loading weather data...</h3>
-              <p className="text-muted-foreground text-center">Fetching the latest weather information from the station.</p>
-            </CardContent>
-          </Card>
+
+          {/* Tombol Ganti Tema */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label="Ganti tema"
+          >
+            <Sun className="h-6 w-6 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-6 w-6 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Ganti Tema</span>
+          </Button>
+
+          {/* Tombol Hamburger â€” hanya mobile */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="sm:hidden"
+            onClick={() => setMobileMenuOpen(prev => !prev)}
+            aria-label="Buka menu navigasi"
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </Button>
         </div>
+      </div>
+
+      {/* â”€â”€ Baris Bawah: Navbar Desktop â”€â”€ */}
+      <nav
+        className="hidden sm:block border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
+        aria-label="Navigasi utama"
+      >
+        <div className="container max-w-screen-2xl flex items-center gap-1 h-10">
+          {navItems.map(({ label, href, icon: Icon }) => {
+            const isActive = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+                )}
+                aria-current={isActive ? "page" : undefined}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* â”€â”€ Dropdown Menu Mobile â”€â”€ */}
+      {mobileMenuOpen && (
+        <nav
+          className="sm:hidden border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
+          aria-label="Navigasi mobile"
+        >
+          {/* Waktu dan Tanggal di mobile menu */}
+          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+            <p className="text-lg font-semibold font-mono text-gray-800 dark:text-gray-100">
+              {formattedTime}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {formattedDate}
+            </p>
+          </div>
+
+          {/* Menu Items */}
+          <ul className="flex flex-col py-2">
+            {navItems.map(({ label, href, icon: Icon }) => {
+              const isActive = pathname === href;
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className={cn(
+                      "flex items-center gap-3 px-5 py-3 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+                        : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                    )}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    <Icon className="h-5 w-5" />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       )}
-    </>
-  )
+
+    </header>
+  );
 }
+
