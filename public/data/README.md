@@ -31,22 +31,13 @@ Setiap kabupaten memiliki folder dedicated dengan susunan file yang seragam:
 ```text
 public/data/
 ├── kebumen/
-│   ├── arsip/                        # Arsip evaluasi per tahun (musim_2000 s.d. musim_2025)
-│   │   └── musim_<tahun>/
-│   │       ├── overlays/             # 5 file PNG overlay tergeoreferensi EPSG:3857
-│   │       ├── prediksi_musim.json
-│   │       └── prediksi_musim_desa.json
-│   ├── overlays/                     # 5 file PNG overlay musim aktif (EPSG:3857)
-│   │   ├── amh_dasarian_250m.png
-│   │   ├── total_hujan_mh_250m.png
-│   │   ├── amk_dasarian_250m.png
-│   │   ├── total_hujan_mk_250m.png
-│   │   └── kerawanan_kekeringan_250m.png
 │   ├── kebumen_kecamatan.json        # GeoJSON poligon kecamatan (teroptimasi)
 │   ├── kebumen_desa.json             # GeoJSON poligon desa/kelurahan (teroptimasi)
 │   ├── musim_catalog.json            # Katalog daftar musim aktif & arsip historis
-│   ├── prediksi_musim.json           # Data tabular tingkat kecamatan (musim aktif)
-│   └── prediksi_musim_desa.json      # Data tabular tingkat desa (musim aktif)
+│   ├── prediksi_musim.json           # Data tabular tingkat kecamatan (musim aktif, terkompresi skema)
+│   └── prediksi_musim_desa.json      # Data tabular tingkat desa (musim aktif, terkompresi skema)
+│
+├── (arsip 26 tahun musim_2000 s.d. musim_2025 → di-offload ke Cloud Firestore & Vercel Blob Store `jerukagung-climate-archive`)
 │
 ├── purworejo/ ...
 ├── wonosobo/ ...

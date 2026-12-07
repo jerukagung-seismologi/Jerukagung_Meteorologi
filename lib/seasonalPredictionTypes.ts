@@ -87,6 +87,7 @@ export interface HujanRecord {
   amh_label_250m?: string;
   // Fitur Tambahan
   katam?: KatamProfile;
+  katam_id?: number;
   cews?: CewsMetrics;
   chart?: DasarianChartData;
   hth_hari?: number;
@@ -134,6 +135,7 @@ export interface KemarauRecord {
   kelas_kekeringan?: string;
   // Fitur Tambahan
   katam?: KatamProfile;
+  katam_id?: number;
   cews?: CewsMetrics;
   chart?: DasarianChartData;
   hth_hari?: number;
@@ -190,6 +192,8 @@ export interface SeasonalDataset {
       hujan: { id: string; title: string; enso_context: string; normal_period: string };
       kemarau: { id: string; title: string; enso_context: string; normal_period: string };
     };
+    chart_labels?: string[];
+    katam_templates?: KatamProfile[];
   };
   overlays: RasterOverlayMeta[];
   hujan: HujanRecord[];

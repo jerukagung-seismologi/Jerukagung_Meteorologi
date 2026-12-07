@@ -24,9 +24,7 @@ const nextConfig = {
   },
   experimental: {
     globalNotFound: true,
-    webpackBuildWorker: true,
-    parallelServerBuildTraces: true,
-    parallelServerCompiles: true
+    webpackBuildWorker: false,
   },
 }
 

@@ -1,0 +1,13 @@
+# Build caches & dependencies
+.next/
+node_modules/
+.git/
+*.tsbuildinfo
+
+# Archive data offloaded to Vercel Blob & unused raster PNG overlays
+public/data/**/arsip/
+public/data/**/overlays/
+
+# Root prototype HTML & zip exports
+*.html
+*.zip
